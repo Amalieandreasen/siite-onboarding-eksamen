@@ -1,0 +1,20 @@
+{
+  "name": "siite-onboarding",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Onboarding- og offboarding-platform til Siite. Bachelorprojekt, IBA 2026.",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix client && npm install --prefix server",
+    "dev": "concurrently -n server,client -c blue,magenta \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client && npm run build --prefix server",
+    "start": "npm start --prefix server",
+    "test": "npm test --prefix server",
+    "lint": "npm run lint --prefix client"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.6"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

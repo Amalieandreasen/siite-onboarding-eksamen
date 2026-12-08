@@ -1,0 +1,110 @@
+@baseUrl = http://localhost:3000/api
+@adminEmail = admin@demo.test
+
+### Log ind som admin → forventet 200
+POST {{baseUrl}}/auth/login
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "email": "{{adminEmail}}", "password": "{{$dotenv TEST_PASSWORD}}" }
+
+### 1. Hent alle afdelinger → forventet 200 + liste
+GET {{baseUrl}}/departments
+
+### 2. Opret afdeling → forventet 201 + afdelingen med id
+# @name createDepartment
+POST {{baseUrl}}/departments
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Testafdeling", "country": "Germany", "defaultLanguage": "en" }
+
+### 3. Samme navn igen → forventet 409 "Der findes allerede en afdeling med det navn"
+POST {{baseUrl}}/departments
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Testafdeling", "country": "Germany", "defaultLanguage": "en" }
+
+### 4. Uden defaultLanguage → forventet 400 "Ugyldigt input"
+POST {{baseUrl}}/departments
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Uden sprog", "country": "Germany" }
+
+### 5. Ugyldig sprogkode → forventet 400
+POST {{baseUrl}}/departments
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Forkert sprog", "country": "Germany", "defaultLanguage": "dansk" }
+
+### 6. Tomt navn (kun mellemrum) → forventet 400, fordi trim gør det tomt
+POST {{baseUrl}}/departments
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "   ", "country": "Germany", "defaultLanguage": "en" }
+
+### 7. Ret afdelingen fra test 2 → forventet 200 med nyt land og sprog
+PUT {{baseUrl}}/departments/{{createDepartment.response.body.id}}
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Testafdeling", "country": "Denmark", "defaultLanguage": "da" }
+
+### 8. Omdøb til et navn, der findes → forventet 409
+PUT {{baseUrl}}/departments/{{createDepartment.response.body.id}}
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Aalborg", "country": "Denmark", "defaultLanguage": "da" }
+
+### 9. Afdeling, der ikke findes → forventet 404 "Afdelingen findes ikke"
+PUT {{baseUrl}}/departments/999
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Findes ikke", "country": "Denmark", "defaultLanguage": "da" }
+
+### 10. Ugyldigt id → forventet 404
+PUT {{baseUrl}}/departments/abc
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Findes ikke", "country": "Denmark", "defaultLanguage": "da" }
+
+### 11. Uden CSRF-header → forventet 403 "Ugyldig forespørgsel"
+POST {{baseUrl}}/departments
+Content-Type: application/json
+
+{ "name": "Uden header", "country": "Denmark", "defaultLanguage": "da" }
+
+### Log ud
+POST {{baseUrl}}/auth/logout
+X-Requested-With: XMLHttpRequest
+
+### Log ind som medarbejder → forventet 200
+POST {{baseUrl}}/auth/login
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "email": "{{$dotenv TEST_EMPLOYEE_EMAIL}}", "password": "{{$dotenv TEST_PASSWORD}}" }
+
+### 12. Medarbejder henter afdelinger → forventet 200 (requireAuth)
+GET {{baseUrl}}/departments
+
+### 13. Medarbejder opretter afdeling → forventet 403
+POST {{baseUrl}}/departments
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Hacker", "country": "Denmark", "defaultLanguage": "da" }
+
+### 14. Medarbejder retter afdeling → forventet 403
+PUT {{baseUrl}}/departments/{{createDepartment.response.body.id}}
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Hacker", "country": "Denmark", "defaultLanguage": "da" }

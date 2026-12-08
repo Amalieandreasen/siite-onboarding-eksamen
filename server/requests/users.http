@@ -1,0 +1,55 @@
+@baseUrl = http://localhost:3000/api
+
+### 1. Log ind som admin først (kør login i auth.http) → derefter:
+
+### 2. Afdelinger → forventet 200 + 4 afdelinger
+GET {{baseUrl}}/departments
+
+### 3. Medarbejdere i egen afdeling → forventet 200 (kun Vejle)
+GET {{baseUrl}}/users
+
+### 4. Opret medarbejder → forventet 201, invitationSent: true og invitationslink i terminalen/Mailtrap
+POST {{baseUrl}}/users
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Ny Testperson", "email": "ny.testperson1@example.com" }
+
+### 5. Samme email igen → forventet 409
+POST {{baseUrl}}/users
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Ny Testperson", "email": "ny.testperson@example.com" }
+
+### 6. Forsøg på anden afdeling → forventet 201, men brugeren havner i Vejle (departmentId ignoreres)
+POST {{baseUrl}}/users
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Anden Person", "email": "anden@example.com", "departmentId": 4 }
+
+### 7. Ugyldig rolle → forventet 400
+POST {{baseUrl}}/users
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "X", "email": "x@example.com", "role": "superadmin" }
+
+### 8. Hent én medarbejder → forventet 200
+GET {{baseUrl}}/users/2
+
+### 9. Ugyldigt id → forventet 404
+GET {{baseUrl}}/users/abc
+
+### 10. Gensend invitation (inviteret bruger i egen afdeling) → forventet 204 + ny mail i Mailtrap
+POST {{baseUrl}}/users/2/resend-invitation
+X-Requested-With: XMLHttpRequest
+
+### 11. Aktiv bruger → forventet 409
+POST {{baseUrl}}/users/1/resend-invitation
+X-Requested-With: XMLHttpRequest
+
+### 12. Inviteret bruger i en anden afdeling → forventet 403
+POST {{baseUrl}}/users/ID_FRA_ANDEN_AFDELING/resend-invitation
+X-Requested-With: XMLHttpRequest

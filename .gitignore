@@ -1,0 +1,31 @@
+# Afhængigheder
+node_modules/
+ 
+# Hemmeligheder (commit kun .env.example)
+.env.*
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Siites materiale (fortroligt, NDA)
+server/data/*
+ 
+# Build og test
+dist/
+build/
+coverage/
+ 
+# Logs
+*.log
+npm-debug.log*
+ 
+# Systemfiler
+.DS_Store
+Thumbs.db
+ 
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+ 

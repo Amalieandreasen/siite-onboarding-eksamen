@@ -1,0 +1,75 @@
+@baseUrl = http://localhost:3000/api
+
+### Log ind som medarbejder A
+POST {{baseUrl}}/auth/login
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "email": "{{$dotenv TEST_EMPLOYEE_EMAIL}}", "password": "{{$dotenv TEST_PASSWORD}}" }
+
+### 1. SQL injection i email → forventet 400 "Ugyldigt input"
+POST {{baseUrl}}/auth/login
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "email": "' OR 1=1 --", "password": "' OR 1=1 --" }
+
+### 3b. For kort password direkte mod serveren → forventet 400
+POST {{baseUrl}}/auth/reset-password
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "token": "INDSÆT_TOKEN_FRA_MAILTRAP", "password": "kort" }
+
+### 5. Medarbejder kalder admin-endpoint → 403
+GET {{baseUrl}}/users
+
+### 5. Medarbejder prøver at oprette en admin → 403
+POST {{baseUrl}}/users
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Hacker", "email": "hack@test.dk", "role": "admin", "templateId": 1 }
+
+### 6. Medarbejder A henter B's plan → 403
+GET {{baseUrl}}/users/2/plan
+
+### 7. Admin opretter medarbejder i en afdeling, der ikke findes → forventet 400 "Ukendt afdeling"
+POST {{baseUrl}}/users
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{
+  "name": "Afdeling Test",
+  "email": "afdeling.test@test.dk",
+  "departmentId": "1 OR 1=1",
+  "templateId": 1
+}
+
+### 12a. Ikke tildelt → forventet 403 "Ingen adgang"
+PUT {{baseUrl}}/offboarding/tasks/147
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "assignedToId": null, "choice": null, "receivingColleagueId": null, "status": "done" }
+
+### 12c. Valg, der ikke findes → forventet 400 "Ugyldigt valg"
+PUT {{baseUrl}}/offboarding/tasks/147
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "assignedToId": 71, "choice": "Delete everything", "receivingColleagueId": null, "status": "in_progress" }
+
+### 12d. Prøv at give opgaven til B → forventet 200, men assigned_to er stadig 5
+PUT {{baseUrl}}/offboarding/tasks/147
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "assignedToId": 71, "choice": null, "receivingColleagueId": null, "status": "in_progress" }
+
+### 10. Uden CSRF-header → 403
+POST {{baseUrl}}/auth/logout
+
+### 17. Path traversal → 404
+GET {{baseUrl}}/videos/..%2F..%2F.env
+

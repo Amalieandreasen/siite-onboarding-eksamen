@@ -1,0 +1,55 @@
+@baseUrl = http://localhost:3000/api
+
+### 1. Log ind først (auth.http) → derefter:
+
+### 2. Web Notes-modulet → forventet 200, language "da", 4 blokke, questionCount 43
+GET {{baseUrl}}/modules/4
+
+### 3. Findes ikke → forventet 404
+GET {{baseUrl}}/modules/9999
+
+### 4. Ugyldigt id → forventet 404
+GET {{baseUrl}}/modules/abc
+
+### 5. Ikke logget ind (kør logout først) → forventet 401
+GET {{baseUrl}}/modules/4
+
+### 6. Træk quiz → forventet 200 med 5 spørgsmål (én pr. kategori), INGEN correctOption
+GET {{baseUrl}}/modules/4/quiz
+
+### 7. Aflevér: indsæt de 5 id'er fra request 6 → forventet 200 med scorePercent, passed og results
+POST {{baseUrl}}/modules/4/quiz
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "answers": [
+  { "questionId": 28, "selectedOption": 0 },
+  { "questionId": 18, "selectedOption": 1 },
+  { "questionId": 7, "selectedOption": 2 },
+  { "questionId": 8, "selectedOption": 0 },
+  { "questionId": 44, "selectedOption": 1 }
+] }
+
+### 8. Aflevér samme quiz igen → forventet 400 (quizzen er brugt)
+POST {{baseUrl}}/modules/4/quiz
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "answers": [{ "questionId": 1, "selectedOption": 0 }] }
+
+### 9. Ugyldigt input → forventet 400 "Ugyldigt input"
+POST {{baseUrl}}/modules/4/quiz
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "answers": [{ "questionId": "abc", "selectedOption": 9 }] }
+
+### 10. Alle moduler som admin → forventet 200 med Web Notes, inMyPlan false, departmentName null
+GET {{baseUrl}}/modules
+
+### 11. Som medarbejder med plan → forventet 200, inMyPlan true
+### (log ind som Plan Test eller Test Employee, hvis du gav den en plan i SQL)
+GET {{baseUrl}}/modules
+
+### 12. Log ud → forventet 401
+GET {{baseUrl}}/modules

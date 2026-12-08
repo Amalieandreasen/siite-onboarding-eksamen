@@ -1,0 +1,13 @@
+# Ensartede linjeskift i repoet, uanset om filen er skrevet på Windows eller Mac
+* text=auto eol=lf
+ 
+# Binære filer må ikke ændres
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.mp4 binary
+*.woff binary
+*.woff2 binary

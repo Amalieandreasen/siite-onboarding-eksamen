@@ -1,0 +1,77 @@
+@baseUrl = http://localhost:3000/api
+@email = admin@demo.test
+
+### 1. Hvem er jeg (ikke logget ind) → forventet 401
+GET {{baseUrl}}/auth/me
+
+### 2. Forkert password → forventet 401
+POST {{baseUrl}}/auth/login
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "forkert" }
+
+### 3. Ugyldig email → forventet 400
+POST {{baseUrl}}/auth/login
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "email": "ikke-en-email", "password": "{{$dotenv TEST_PASSWORD}}" }
+
+### 4. Rigtigt login → forventet 200 + brugerdata
+POST {{baseUrl}}/auth/login
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{$dotenv TEST_PASSWORD}}" }
+
+### 5. Hvem er jeg (logget ind) → forventet 200
+GET {{baseUrl}}/auth/me
+
+### 6. Log ud → forventet 204
+POST {{baseUrl}}/auth/logout
+X-Requested-With: XMLHttpRequest
+
+### 7. Hvem er jeg (efter logout) → forventet 401
+GET {{baseUrl}}/auth/me
+
+### 8. Glemt password → forventet 204 og mail i terminalen
+POST {{baseUrl}}/auth/forgot-password
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "email": "{{email}}" }
+
+### 9. Nyt password med token fra terminalen → forventet 204 (anden gang 400)
+POST {{baseUrl}}/auth/reset-password
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "token": "INDSÆT_TOKEN", "password": "{{$dotenv TEST_NEW_PASSWORD}}" }
+
+### 10. Log ind med det nye password → forventet 200
+POST {{baseUrl}}/auth/login
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{$dotenv TEST_NEW_PASSWORD}}" }
+
+### 11. For kort password → forventet 400 "Ugyldigt input"
+POST {{baseUrl}}/auth/reset-password
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "token": "INDSÆT_TOKEN", "password": "kort" }
+
+### 12. Ukendt email → forventet 204, men ingen mail i terminalen
+POST {{baseUrl}}/auth/forgot-password
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "email": "findes.ikke@example.com" }
+
+### 13. Uden CSRF-header → forventet 403 "Ugyldig forespørgsel"
+POST {{baseUrl}}/auth/forgot-password
+Content-Type: application/json
+
+{ "email": "{{email}}" }

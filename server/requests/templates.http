@@ -1,0 +1,50 @@
+@baseUrl = http://localhost:3000/api
+
+### 1. Log ind som admin først (auth.http) → derefter:
+
+### 2. Alle skabeloner → forventet 200 med 2 skabeloner, moduleCount 1, usedBy 0
+GET {{baseUrl}}/templates
+
+### 3. Én skabelon → forventet 200 med items: titel, estimatedMinutes, hasVideo, hasWalkthrough, hasQuiz
+GET {{baseUrl}}/templates/1
+
+### 4. Findes ikke → forventet 404
+GET {{baseUrl}}/templates/9999
+
+### 5. Opret → forventet 201 med hele skabelonen (ret modul-id'et, hvis Web Notes ikke er 4)
+POST {{baseUrl}}/templates
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Appointment setter – Danish", "jobRole": "appointment_setter", "language": "da", "moduleIds": [4] }
+
+### 6. Gem skabelon 1 med nyt navn → forventet 200, nyt navn og ny updatedAt
+PUT {{baseUrl}}/templates/1
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Appointment setter – standard (edited)", "jobRole": "appointment_setter", "moduleIds": [4] }
+
+### 7. Modul findes ikke → forventet 400 "Et af modulerne findes ikke"
+PUT {{baseUrl}}/templates/1
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Test", "jobRole": "appointment_setter", "moduleIds": [4, 9999] }
+
+### 8. Samme modul to gange → forventet 400 "Ugyldigt input"
+PUT {{baseUrl}}/templates/1
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Test", "jobRole": "appointment_setter", "moduleIds": [4, 4] }
+
+### 9. Ukendt jobrolle → forventet 400 "Ugyldigt input"
+POST {{baseUrl}}/templates
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Test", "jobRole": "developer", "moduleIds": [4] }
+
+### 10. Log ind som medarbejder → forventet 403
+GET {{baseUrl}}/templates

@@ -1,0 +1,87 @@
+@baseUrl = http://localhost:3000/api
+
+### 1. Log ind som admin (auth.http) → derefter:
+
+### 2. Opret medarbejder med plan → forventet 201
+POST {{baseUrl}}/users
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Plan Test", "email": "plantest1@test.dk", "templateId": 1 }
+
+### 3. Samme email igen → forventet 409. Tjek bagefter, at der IKKE er en ekstra plan i plans
+POST {{baseUrl}}/users
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Plan Test", "email": "plantest@test.dk", "templateId": 1 }
+
+### 4. Skabelon findes ikke → forventet 400. Tjek, at brugeren IKKE blev oprettet (rollback)
+POST {{baseUrl}}/users
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "Rollback Test", "email": "rollback@test.dk", "departmentId": 1, "templateId": 9999 }
+
+### 5. Uden templateId → forventet 400 "Ugyldigt input"
+POST {{baseUrl}}/users
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "name": "No Template", "email": "notemplate@test.dk" }
+
+### 6. Medarbejderens plan som admin (indsæt id fra request 2) → forventet 200, 1 item, completedCount 0, nextModuleId 4
+GET {{baseUrl}}/users/12/plan
+
+### 7. Bruger uden plan (fx Test Employee, id 1) → forventet 404
+GET {{baseUrl}}/users/1/plan
+
+### 8. Egen plan (admin uden plan) → forventet 404 "Du har ingen plan endnu"
+GET {{baseUrl}}/plans/me
+
+### 9. Log ud → forventet 401
+GET {{baseUrl}}/plans/me
+
+### 10. Tilføj modul (indsæt medarbejder-id fra request 2) → forventet 409, Web Notes er allerede i planen
+POST {{baseUrl}}/users/12/plan/items
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "moduleIds": 4 }
+
+### 11. Fjern modulet (planItemId fra request 6) → forventet 200, items er tom, totalCount 0
+DELETE {{baseUrl}}/users/12/plan/items/3
+X-Requested-With: XMLHttpRequest
+
+### 12. Tilføj det igen → forventet 200, nu med et nyt planItemId
+POST {{baseUrl}}/users/12/plan/items
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "moduleIds": 4 }
+
+### 13. Fjern samme item igen → forventet 404 (allerede fjernet)
+DELETE {{baseUrl}}/users/12/plan/items/3
+X-Requested-With: XMLHttpRequest
+
+### 14. Rækkefølge med et forkert id → forventet 400
+PUT {{baseUrl}}/users/12/plan/order
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "planItemIds": [9999] }
+
+### 15. Rækkefølge med det rigtige id (fra request 12) → forventet 200
+PUT {{baseUrl}}/users/12/plan/order
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "planItemIds": [6] }
+
+### 16. Medarbejder i en anden afdeling → forventet 403
+### (opret en bruger direkte i SQL med department_id 2, eller log ind som en admin fra en anden afdeling)
+POST {{baseUrl}}/users/5/plan/items
+X-Requested-With: XMLHttpRequest
+Content-Type: application/json
+
+{ "moduleIds": 4 }
