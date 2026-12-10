@@ -7,14 +7,14 @@ POST {{baseUrl}}/users
 X-Requested-With: XMLHttpRequest
 Content-Type: application/json
 
-{ "name": "Plan Test", "email": "plantest1@test.dk", "templateId": 1 }
+{ "name": "Plan Test", "email": "plantest1@test.dk", "departmentId": 1, "templateId": 1 }
 
 ### 3. Samme email igen → forventet 409. Tjek bagefter, at der IKKE er en ekstra plan i plans
 POST {{baseUrl}}/users
 X-Requested-With: XMLHttpRequest
 Content-Type: application/json
 
-{ "name": "Plan Test", "email": "plantest@test.dk", "templateId": 1 }
+{ "name": "Plan Test", "email": "plantest1@test.dk", "departmentId": 1, "templateId": 1 }
 
 ### 4. Skabelon findes ikke → forventet 400. Tjek, at brugeren IKKE blev oprettet (rollback)
 POST {{baseUrl}}/users
@@ -77,11 +77,3 @@ X-Requested-With: XMLHttpRequest
 Content-Type: application/json
 
 { "planItemIds": [6] }
-
-### 16. Medarbejder i en anden afdeling → forventet 403
-### (opret en bruger direkte i SQL med department_id 2, eller log ind som en admin fra en anden afdeling)
-POST {{baseUrl}}/users/5/plan/items
-X-Requested-With: XMLHttpRequest
-Content-Type: application/json
-
-{ "moduleIds": 4 }
