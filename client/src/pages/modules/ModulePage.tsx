@@ -23,6 +23,8 @@ import { EyeIcon, InfoIcon } from "@phosphor-icons/react";
 // Trinene bygges ud fra indholdet: video, gennemgang og quiz, kun hvis de findes.
 // Samme regel som countSteps på serveren
 function buildSteps(module: Module) {
+  // "block is VideoBlock" er en type guard: TypeScript ved bagefter,
+  // at listen kun indeholder videoblokke
   const videos = module.contentBlocks.filter(
     (block): block is VideoBlock => block.type === "video",
   );
@@ -68,6 +70,8 @@ export default function ModulePage() {
   const MY_PLAN = { label: t("nav.myPlan"), to: "/" };
 
   // Nulstil, når der skiftes til et andet modul.
+  // gøres under render i stedet for i en useEffect, som React anbefaler, når state
+  // skal justeres ud fra en ændret værdi. Så vises det gamle moduls trin ikke et kort øjeblik
   if (moduleId !== prevModuleId) {
     setPrevModuleId(moduleId);
     setChosen(null);
@@ -113,6 +117,7 @@ export default function ModulePage() {
     planItem && planItem.status !== "completed"
       ? Math.min(planItem.currentStep, Math.max(steps.length - 1, 0))
       : 0;
+  // ?? bruger savedStep, så længe brugeren ikke selv har valgt et trin (chosen er null)
   const current = chosen ?? savedStep;
   const step = steps[current];
   const previous = steps[current - 1];
