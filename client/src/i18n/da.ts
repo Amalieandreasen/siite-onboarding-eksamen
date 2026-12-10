@@ -287,7 +287,7 @@ export const da: Translation = {
     loadError: "Dine opgaver kunne ikke indlæses. Prøv igen senere.",
     empty: "Du har ingen offboardingopgaver lige nu.",
     onlyYours:
-      "Du ser kun de opgaver, du er ansvarlig for. Resten af sagen håndteres af admins i medarbejderens afdeling.",
+      "Du ser kun de opgaver, du er ansvarlig for. Resten af sagen håndteres af admins.",
   },
   systemAccess: {
     intro:

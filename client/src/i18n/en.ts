@@ -286,7 +286,7 @@ export const en = {
     loadError: "Your tasks could not be loaded. Try again later.",
     empty: "You have no offboarding tasks right now.",
     onlyYours:
-      "You only see the tasks you are assigned to. The rest of the case is handled by the admins in the employee's department.",
+      "You only see the tasks you are assigned to. The rest of the case is handled by the admins.",
   },
   systemAccess: {
     intro:
