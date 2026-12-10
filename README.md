@@ -110,3 +110,21 @@ PostgreSQL hostes på Neon i region Frankfurt (EU). Neon er valgt frem for Rende
 Der bruges ingen migrationsværktøjer. `schema.sql` er den samlede definition, og ændringer køres som SQL på hver branch: først `develop`, så `production`.
 
 `GET /api/health/db` bekræfter, at serveren kan nå databasen.
+
+## Scripts og import
+
+Scriptene i `server/src/scripts/` og `server/src/etl/` blev kørt i hånden en gang for at lægge Siites materiale ind. De er ikke en del af den kørende platform.
+
+| Script                           | Gør                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------ |
+| `importQuiz.ts` + `parseQuiz.ts` | ETL: Siites quiz fra Word (mammoth) → spørgsmål → `questions` i en transaktion |
+| `seedModuleContent.ts`           | Modulets indholdsblokke fra JSON, valideret med zod                            |
+| `seedTranslation.ts`             | Engelsk oversættelse af et modul                                               |
+| `importQuestionTranslations.ts`  | Engelske quizspørgsmål, koblet til de danske                                   |
+| `seedTemplates.ts`               | De to standardskabeloner                                                       |
+| `setPassword.ts`                 | Sætter et password for en bruger (udvikling)                                   |
+| `exportJsonSchema.ts`            | Genererer JSON Schema ud fra zod-schemaet for indholdsblokke                   |
+
+Scriptene kan ikke køres fra dette repository, fordi de kræver Siites materiale i `server/data/`, og det er ikke med af hensyn til fortrolighed.
+
+Scriptene viser den første import, hvor Siites materiale var et samlet modul ("Web Notes og Web Requests"). Modulet blev bagefter delt i tre med en engangs-SQL, der heller ikke er med, fordi den indeholder Siites materiale. Kørt mod databasen i dag vil scriptene derfor ikke finde det oprindelige modul.
